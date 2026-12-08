@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Phone, ArrowUp, Headphones, Volume2, VolumeX } from 'lucide-react';
-import { BUSINESS_INFO } from '../data/services';
-import { spaSoundscape } from '../utils/spaSoundscape';
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Phone, ArrowUp, Headphones, Volume2, VolumeX } from "lucide-react";
+import { BUSINESS_INFO } from "../data/services";
+import { spaSoundscape } from "../utils/spaSoundscape";
 
-function WhatsAppIcon({ className = 'w-4 h-4' }) {
+function WhatsAppIcon({ className = "w-4 h-4" }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -23,54 +23,40 @@ export default function FloatingActions() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [soundPlaying, setSoundPlaying] = useState(true);
-  const [needsUnlock, setNeedsUnlock] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 360);
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
     spaSoundscape.start();
 
-    const checkState = () => {
-      if (spaSoundscape.isSuspended()) {
-        setNeedsUnlock(true);
-      } else {
-        setNeedsUnlock(false);
-      }
-    };
-
-    // Check shortly after mount whether browser autoplay allowed immediate playback
-    const initTimer = setTimeout(checkState, 150);
-
     const unlockAudio = async () => {
       if (!spaSoundscape.isPlaying) return;
       const running = await spaSoundscape.resumeIfNeeded();
       if (running) {
-        setNeedsUnlock(false);
-        window.removeEventListener('pointerdown', unlockAudio);
-        window.removeEventListener('touchstart', unlockAudio);
-        window.removeEventListener('click', unlockAudio);
-        window.removeEventListener('keydown', unlockAudio);
+        window.removeEventListener("pointerdown", unlockAudio);
+        window.removeEventListener("touchstart", unlockAudio);
+        window.removeEventListener("click", unlockAudio);
+        window.removeEventListener("keydown", unlockAudio);
       }
     };
 
-    window.addEventListener('pointerdown', unlockAudio, { passive: true });
-    window.addEventListener('touchstart', unlockAudio, { passive: true });
-    window.addEventListener('click', unlockAudio, { passive: true });
-    window.addEventListener('keydown', unlockAudio, { passive: true });
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("touchstart", unlockAudio, { passive: true });
+    window.addEventListener("click", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
 
     return () => {
-      clearTimeout(initTimer);
-      window.removeEventListener('pointerdown', unlockAudio);
-      window.removeEventListener('touchstart', unlockAudio);
-      window.removeEventListener('click', unlockAudio);
-      window.removeEventListener('keydown', unlockAudio);
+      window.removeEventListener("pointerdown", unlockAudio);
+      window.removeEventListener("touchstart", unlockAudio);
+      window.removeEventListener("click", unlockAudio);
+      window.removeEventListener("keydown", unlockAudio);
       spaSoundscape.stop();
     };
   }, []);
@@ -79,23 +65,24 @@ export default function FloatingActions() {
     if (soundPlaying && !spaSoundscape.isSuspended()) {
       spaSoundscape.stop();
       setSoundPlaying(false);
-      setNeedsUnlock(false);
     } else {
-      const started = spaSoundscape.start();
-      if (started) {
+      const started = await spaSoundscape.start();
+      if (!started) {
         await spaSoundscape.resumeIfNeeded();
-        setSoundPlaying(true);
-        setNeedsUnlock(spaSoundscape.isSuspended());
       }
+      setSoundPlaying(true);
     }
   };
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: shouldReduceMotion ? "auto" : "smooth",
+    });
   };
 
   const whatsappUrl = `https://wa.me/${BUSINESS_INFO.whatsappNumber}?text=${encodeURIComponent(
-    `Hello ${BUSINESS_INFO.name}, I would like to book a spa experience.`
+    `Hello ${BUSINESS_INFO.name}, I would like to book a spa experience.`,
   )}`;
 
   return (
@@ -105,9 +92,17 @@ export default function FloatingActions() {
         {showScrollTop && (
           <motion.button
             type="button"
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12, scale: 0.9 }}
+            initial={
+              shouldReduceMotion
+                ? { opacity: 1 }
+                : { opacity: 0, y: 12, scale: 0.9 }
+            }
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.9 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, y: 12, scale: 0.9 }
+            }
             transition={{ duration: 0.25 }}
             onClick={scrollToTop}
             aria-label="Scroll back to top"
@@ -119,38 +114,27 @@ export default function FloatingActions() {
       </AnimatePresence>
 
       {/* Relaxation Sound Mute / Unmute Button */}
-      <div className="relative flex items-center gap-2.5">
-        <AnimatePresence>
-          {soundPlaying && needsUnlock && (
-            <motion.span
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: 8 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 8 }}
-              className="hidden sm:inline-block px-3 py-1.5 rounded-full bg-[#102B24]/90 backdrop-blur-md border border-[#C8A96A]/45 text-[10px] uppercase tracking-[0.18em] text-[#E4D4A4] whitespace-nowrap shadow-lg"
-            >
-              Tap anywhere for sound
-            </motion.span>
-          )}
-        </AnimatePresence>
-
-        <button
-          type="button"
-          onClick={toggleSound}
-          aria-label={soundPlaying ? 'Mute spa relaxation sound' : 'Unmute spa relaxation sound'}
-          title={soundPlaying ? 'Mute relaxation sound' : 'Play relaxation sound'}
-          className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-md border shadow-[0_10px_28px_rgba(0,0,0,0.28)] flex items-center justify-center transition-all duration-300 cursor-pointer ${
-            soundPlaying
-              ? 'bg-[#173B32] border-[#E4D4A4] text-[#E4D4A4] shadow-[0_0_20px_rgba(200,169,106,0.4)]'
-              : 'bg-[#173B32]/85 border-[#C8A96A]/45 text-[#F7F2E8]/75 hover:border-[#C8A96A] hover:text-[#E4D4A4]'
-          }`}
-        >
-          {soundPlaying ? (
-            <Volume2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-          ) : (
-            <VolumeX className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
-          )}
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={
+          soundPlaying
+            ? "Mute spa relaxation sound"
+            : "Unmute spa relaxation sound"
+        }
+        title={soundPlaying ? "Mute relaxation sound" : "Play relaxation sound"}
+        className={`relative w-11 h-11 sm:w-12 sm:h-12 rounded-full backdrop-blur-md border shadow-[0_10px_28px_rgba(0,0,0,0.28)] flex items-center justify-center transition-all duration-300 cursor-pointer ${
+          soundPlaying
+            ? "bg-[#173B32] border-[#E4D4A4] text-[#E4D4A4] shadow-[0_0_20px_rgba(200,169,106,0.4)]"
+            : "bg-[#173B32]/85 border-[#C8A96A]/45 text-[#F7F2E8]/75 hover:border-[#C8A96A] hover:text-[#E4D4A4]"
+        }`}
+      >
+        {soundPlaying ? (
+          <Volume2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+        ) : (
+          <VolumeX className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+        )}
+      </button>
 
       {/* Global Hover-Expandable Call & WhatsApp Floating Concierge */}
       <div
@@ -161,10 +145,18 @@ export default function FloatingActions() {
         <AnimatePresence>
           {menuOpen && (
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10, scale: 0.96 }}
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : { opacity: 0, y: 10, scale: 0.96 }
+              }
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 10, scale: 0.96 }
+              }
+              transition={{ duration: 0.22, ease: "easeOut" }}
               className="mb-3 w-60 rounded-2xl bg-[#102B24]/95 backdrop-blur-xl border border-[#C8A96A]/50 shadow-[0_20px_50px_rgba(0,0,0,0.45)] p-2.5 space-y-1.5"
             >
               <p className="px-3 pt-1 pb-1.5 text-[10px] uppercase tracking-[0.24em] text-[#C8A96A] border-b border-[#C8A96A]/20">

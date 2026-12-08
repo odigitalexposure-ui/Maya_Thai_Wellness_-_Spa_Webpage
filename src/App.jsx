@@ -9,6 +9,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import FloatingActions from './components/FloatingActions';
 import AmbientDrift from './components/AmbientDrift';
+import CustomCursor from './components/CustomCursor';
 
 export default function App() {
   const [selectedService, setSelectedService] = useState('');
@@ -30,6 +31,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F7F2E8] text-[#28251F]">
       {!introFinished && <CurtainIntro onComplete={handleIntroComplete} />}
       <AmbientDrift />
+      <CustomCursor />
       <Navbar />
       <main className="flex-1">
         <Hero />
